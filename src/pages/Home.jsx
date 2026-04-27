@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useMemo, useState, useRef } from 'react';
+import React, { useEffect, useMemo, useState, useRef } from 'react';
 import Assessment from '../components/Assessment';
 import CareerCompare from '../components/CareerCompare';
 import Dashboard from '../components/Dashboard';
@@ -459,11 +459,23 @@ export default function Home() {
   const [activeTest, setActiveTest] = useState(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [roadmapCareer, setRoadmapCareer] = useState(null);
+  const panelsRef = useRef(null);
 
   const weekKey = useMemo(() => getWeekKey(new Date()), []);
   const weeklyAvailable = useMemo(() => canTakeWeeklyTest(attempts, weekKey), [attempts, weekKey]);
   const traitSignals = useMemo(() => buildTraitSignalsFromAttempts(attempts), [attempts]);
   const selectedCareer = useMemo(() => recommendations.find(r => r.id === selectedCareerId) || recommendations[0] || null, [recommendations, selectedCareerId]);
+
+  useEffect(() => {
+    if (mode === MODES.assessment || mode === MODES.test || mode === MODES.weekly) {
+      if (panelsRef.current) {
+        // slight delay to let the UI render
+        setTimeout(() => {
+          panelsRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 100);
+      }
+    }
+  }, [mode]);
 
   useEffect(() => {
     const saved = loadAppState(user?.id);
@@ -556,15 +568,17 @@ export default function Home() {
         {attempts.length > 0 && <QuickStats attempts={attempts} />}
 
         {/* Mode panels */}
-        {mode === MODES.assessment && <div className="animate-slideUp"><Assessment onSubmit={handleAssessmentSubmit} isLoading={isAnalyzing} /></div>}
-        {(mode === MODES.test || mode === MODES.weekly) && (
-          <div className="animate-slideUp">
-            <TestRunner title={activeTest?.title} subtitle={activeTest?.subtitle} questions={activeTest?.questions || []} meta={activeTest?.meta}
-              onCancel={() => { if (activeTest?.meta?.fromAssessment) setPendingAssessment(null); setActiveTest(null); setMode(MODES.overview); }}
-              onComplete={onAttemptSaved} />
-          </div>
-        )}
-        {mode === MODES.compare && <div className="animate-slideUp"><CareerCompare recommendations={recommendations} onBack={() => setMode(MODES.overview)} /></div>}
+        <div ref={panelsRef}>
+          {mode === MODES.assessment && <div className="animate-slideUp"><Assessment onSubmit={handleAssessmentSubmit} isLoading={isAnalyzing} /></div>}
+          {(mode === MODES.test || mode === MODES.weekly) && (
+            <div className="animate-slideUp">
+              <TestRunner title={activeTest?.title} subtitle={activeTest?.subtitle} questions={activeTest?.questions || []} meta={activeTest?.meta}
+                onCancel={() => { if (activeTest?.meta?.fromAssessment) setPendingAssessment(null); setActiveTest(null); setMode(MODES.overview); }}
+                onComplete={onAttemptSaved} />
+            </div>
+          )}
+          {mode === MODES.compare && <div className="animate-slideUp"><CareerCompare recommendations={recommendations} onBack={() => setMode(MODES.overview)} /></div>}
+        </div>
 
         {/* Overview grid */}
         {mode === MODES.overview && (

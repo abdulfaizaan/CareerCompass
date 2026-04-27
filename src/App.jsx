@@ -10,6 +10,10 @@ import ProtectedRoute from "./components/ProtectedRoute";
 import AdminRoute from "./components/AdminRoute";
 import TeacherRoute from "./components/TeacherRoute";
 import TeacherDashboard from "./pages/TeacherDashboard";
+import Medallion from "./pages/Medallion";
+import Assignment from "./pages/Assignment";
+import SkillTest from "./pages/SkillTest";
+import WeeklyTest from "./pages/WeeklyTest";
 
 export default function App() {
   return (
@@ -24,6 +28,30 @@ export default function App() {
           }
         />
         <Route
+          path="/assignments"
+          element={
+            <ProtectedRoute>
+              <Assignment />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/skill-tests"
+          element={
+            <ProtectedRoute>
+              <SkillTest />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/weekly-tests"
+          element={
+            <ProtectedRoute>
+              <WeeklyTest />
+            </ProtectedRoute>
+          }
+        />
+        <Route
           path="/admin"
           element={
             <AdminRoute>
@@ -31,6 +59,7 @@ export default function App() {
             </AdminRoute>
           }
         />
+        <Route path="/team" element={<Medallion />} />
       </Route>
 
       <Route

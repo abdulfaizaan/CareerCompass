@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { clearSession, loadSession, loginUser, loginTeacher, loginAdmin, registerUser, saveSession } from './auth';
 import { loadOwnerSession, ownerLogin, ownerLogout } from './ownerAuth';
+import { clearToken } from '../services/apiClient';
 
 const AuthContext = createContext(null);
 
@@ -22,25 +23,25 @@ export function AuthProvider({ children }) {
       user,
       isAuthenticated: Boolean(user),
       register: async (payload) => {
-        const u = registerUser(payload);
+        const u = await registerUser(payload);
         setUser(u);
         saveSession({ user: u });
         return u;
       },
       login: async (payload) => {
-        const u = loginUser(payload);
+        const u = await loginUser(payload);
         setUser(u);
         saveSession({ user: u });
         return u;
       },
       loginTeacher: async (payload) => {
-        const u = loginTeacher(payload);
+        const u = await loginTeacher(payload);
         setUser(u);
         saveSession({ user: u });
         return u;
       },
       loginAdmin: async (payload) => {
-        const u = loginAdmin(payload);
+        const u = await loginAdmin(payload);
         setUser(u);
         saveSession({ user: u });
         return u;
@@ -55,6 +56,7 @@ export function AuthProvider({ children }) {
       logout: async () => {
         setUser(null);
         clearSession();
+        clearToken();
         ownerLogout();
       },
     };
@@ -68,4 +70,3 @@ export function useAuth() {
   if (!ctx) throw new Error('useAuth must be used inside AuthProvider');
   return ctx;
 }
-

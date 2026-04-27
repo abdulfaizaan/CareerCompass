@@ -262,6 +262,15 @@ export default function Login() {
         >
           {busy ? 'Verifying...' : `Sign in as ${role === 'admin' && useSecretKey ? 'Admin (Key)' : roleCfg.name}`}
         </button>
+
+        {role === 'student' && (
+          <div className="mt-6 text-center">
+            <span className="text-[15px] font-medium" style={{ color: t.text, opacity: 0.7 }}>Don't have an account? </span>
+            <Link to="/register" className="text-[15px] font-bold hover:underline transition-all" style={{ color: roleAccent }}>
+              Create an account
+            </Link>
+          </div>
+        )}
       </form>
     </div>
   );

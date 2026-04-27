@@ -1,4 +1,4 @@
-﻿import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../auth/AuthProvider";
 import { useTheme } from "../theme/ThemeProvider";
@@ -641,7 +641,7 @@ export default function Navbar() {
 
   const isActive = path => location.pathname === path;
 
-  const storedProfile = typeof window !== 'undefined' ? (JSON.parse(localStorage.getItem(`careercompass:v1:${user?.id?.toLowerCase()}`) || '{}')?.profile) : null;
+  const storedProfile = typeof window !== 'undefined' ? (JSON.parse(localStorage.getItem(`careercompass:v1:${String(user?.id || '').toLowerCase()}`) || '{}')?.profile) : null;
   const displayName = storedProfile?.name || user?.name || user?.email || 'Student';
   const initial = displayName[0].toUpperCase();
 
@@ -686,7 +686,10 @@ export default function Navbar() {
 
               {/* Links */}
               {user?.role !== 'admin' && user?.role !== 'teacher' && (
-                <Link to="/" className={`nb-link${isActive('/') ? ' active' : ''}`}>Home</Link>
+                <>
+                  <Link to="/" className={`nb-link${isActive('/') ? ' active' : ''}`}>Home</Link>
+                  <Link to="/team" className={`nb-link${isActive('/team') ? ' active' : ''}`}>Team</Link>
+                </>
               )}
 
               {!isAuthenticated ? (
@@ -744,9 +747,14 @@ export default function Navbar() {
             {mobileOpen && (
               <div className="nb-mobile-menu">
                 {user?.role !== 'admin' && user?.role !== 'teacher' && (
-                  <Link to="/" className={`nb-mobile-item${isActive('/') ? ' active' : ''}`}>
-                    <span className="nb-mobile-icon">🏠</span> Home
-                  </Link>
+                  <>
+                    <Link to="/" className={`nb-mobile-item${isActive('/') ? ' active' : ''}`}>
+                      <span className="nb-mobile-icon">🏠</span> Home
+                    </Link>
+                    <Link to="/team" className={`nb-mobile-item${isActive('/team') ? ' active' : ''}`}>
+                      <span className="nb-mobile-icon">👥</span> Team
+                    </Link>
+                  </>
                 )}
 
 
